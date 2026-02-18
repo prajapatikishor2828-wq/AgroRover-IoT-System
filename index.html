@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSmart Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="menu-btn" onclick="toggleMenu()">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div> 
+  <i class="fas fa-seedling header-icon"></i>
+  <span id="header-title">AgroSmart Dashboard</span>
+  
+  <!-- Login/Sign In Button -->
+  <button class="login-btn" onclick="openLoginModal()">
+    <i class="fas fa-user"></i>
+    <span>Login / Sign In</span>
+  </button>
+</header>
+
+<!-- Login Modal -->
+<div class="login-modal" id="loginModal">
+  <div class="login-content">
+    <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+    <h2>Welcome to AgroSmart</h2>
+    <form class="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+      </div>
+      <div class="login-options">
+        <div class="remember-me">
+          <input type="checkbox" id="remember">
+          <label for="remember">Remember me</label>
+        </div>
+        <a href="#" class="forgot-password">Forgot Password?</a>
+      </div>
+      <button type="submit">Sign In</button>
+    </form>
+    <div class="signup-link">
+      Don't have an account? <a href="#" onclick="showSignUp()">Sign up now</a>
+    </div>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="login-modal" id="signupForm">
+  <div class="login-content">
+    <button class="close-modal" onclick="closeSignupModal()">&times;</button>
+    <h2>Create Your Account</h2>
+    <form class="login-form" onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Enter your name" required>    
+      </div>
+      <div class="form-group">
+        <label for="mobile_no">Mobile No</label>
+        <input type="text" id="mobile_no" placeholder="Enter your Mobile number" required>
+      </div>
+      <div class="form-group">
+        <label for="signupPassword">Password</label>
+        <input type="password" id="signupPassword" placeholder="Enter password" required>
+      </div>
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Confirm password" required>
+      </div>
+      <div class="form-group">
+        <label for="otp">OTP</label>
+        <input type="password" id="otp" placeholder="Enter your OTP number" required>
+      </div>
+      <button type="submit">Sign Up</button>
+    </form>
+    <div class="signup-link">
+      Already have an account?
+      <a href="#" onclick="openLoginModal()">Login here</a>
+    </div>
+  </div>
+</div>
+
+<div id="slideMenu" class="slide-menu">
+  <button onclick="showSection('overview')"><i class="fas fa-chart-pie"></i> <span data-translate="menu_overview">Overview</span></button>
+  <button onclick="showSection('sensors')"><i class="fas fa-thermometer-half"></i> <span data-translate="menu_sensors">Sensors</span></button>
+  <button onclick="showSection('robot')"><i class="fas fa-robot"></i> <span data-translate="menu_robot">Robot Control</span></button>
+  <button onclick="showSection('alerts')"><i class="fas fa-bell"></i> <span data-translate="menu_alerts">Alerts</span></button>
+  <button onclick="showSection('disease')"><i class="fas fa-leaf"></i> <span data-translate="menu_disease">Disease Detector</span></button>
+  <button onclick="showSection('cropDatabase')"><i class="fas fa-database"></i> <span data-translate="menu_crop_database">Crop Database</span></button>
+  <button onclick="showSection('settings')"><i class="fas fa-cog"></i> <span data-translate="menu_settings">Settings</span></button>
+</div>
+
+<main id="mainContent">
+  <!-- Overview -->
+  <div id="overview" class="section">
+    <div class="card">
+      <h3><i class="fas fa-water"></i> <span data-translate="main_tank">Main Tank Level</span></h3>
+      <div class="data-value" id="mainTank">--%</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="mainTankProgress" style="width: 0%"></div>
+      </div>
+      <div class="card-footer">
+        <span data-translate="last_updated">Last updated: Just now</span>
+        <span class="status-indicator status-online"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-gas-pump"></i> <span data-translate="robot_tank">Robot Tank Level</span></h3>
+      <div class="data-value" id="robotTank">--%</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="robotTankProgress" style="width: 0%"></div>
+      </div>
+      <div class="card-footer">
+        <span data-translate="capacity">Capacity: 5 liters</span>
+        <span class="status-indicator status-online"></span>
+      </div>
+      <button class="control-btn" onclick="commandRobot('refill')">
+        <i class="fas fa-fill-drip"></i> <span data-translate="refill_robot">Refill Robot Tank</span>
+      </button>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-battery-full"></i> <span data-translate="battery_level">Battery Level</span></h3>
+      <div class="data-value" id="battery">--%</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="batteryProgress" style="width: 0%"></div>
+      </div>
+      <div class="card-footer">
+        <span data-translate="estimated_time">Estimated time: 6h 45m</span>
+        <span class="status-indicator status-online"></span>
+      </div>
+    </div>
+    
+    <!-- Valve Controls Section -->
+    <div class="valve-card">
+      <div class="valve-header">
+        <div class="valve-title">
+          <i class="fas fa-faucet"></i> <span>Valve 1</span>
+        </div>
+        <button class="delete-valve" onclick="deleteValve(1)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+      <div class="valve-status">
+        <span>Status: <strong id="valve1-status">Closed</strong></span>
+        <span class="status-indicator status-off" id="valve1-indicator"></span>
+      </div>
+      <div class="valve-controls">
+        <button class="valve-btn open-btn" onclick="toggleValve(1, true)">
+          <i class="fas fa-faucet"></i> Open
+        </button>
+        <button class="valve-btn close-btn" onclick="toggleValve(1, false)">
+          <i class="fas fa-faucet-drip"></i> Close
+        </button>
+      </div>
+    </div>
+    
+    <div class="valve-card">
+      <div class="valve-header">
+        <div class="valve-title">
+          <i class="fas fa-faucet"></i> <span>Valve 2</span>
+        </div>
+        <button class="delete-valve" onclick="deleteValve(2)">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+      <div class="valve-status">
+        <span>Status: <strong id="valve2-status">Open</strong></span>
+        <span class="status-indicator status-on" id="valve2-indicator"></span>
+      </div>
+      <div class="valve-controls">
+        <button class="valve-btn open-btn" onclick="toggleValve(2, true)">
+          <i class="fas fa-faucet"></i> Open
+        </button>
+        <button class="valve-btn close-btn" onclick="toggleValve(2, false)">
+          <i class="fas fa-faucet-drip"></i> Close
+        </button>
+      </div>
+    </div>
+    
+    <div class="add-valve-btn" onclick="openValveModal()">
+      <i class="fas fa-plus-circle"></i>
+      <span>Add New Valve</span>
+    </div>
+  </div>
+
+  <!-- Sensors -->
+  <div id="sensors" class="section" style="display:none;">
+    <div class="card">
+      <h3><i class="fas fa-temperature-high"></i> <span data-translate="ambient_temp">Ambient Temperature</span></h3>
+      <div class="data-value" id="ambientTemp">--°C</div>
+      <div class="data-label" data-translate="temp_range">Ideal range: 18-27°C</div>
+      <div class="card-footer">
+        <span data-translate="updated">Updated: 2 min ago</span>
+        <span class="status-indicator status-online"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h3><i class="fas fa-tint"></i> <span data-translate="humidity">Humidity</span></h3>
+      <div class="data-value" id="humidity">--%</div>
+      <div class="data-label" data-translate="humidity_range">Ideal range: 40-70%</div>
+      <div class="card-footer">
+        <span data-translate="updated">Updated: 2 min ago</span>
+        <span class="status-indicator status-online"></span>
+      </div>
+    </div>
+  </div>
+
+<!-- Disease Detector -->
+<div id="disease" class="section" style="display:none; flex-direction:column; align-items:center;">
+  <h2 class="section-title"><i class="fas fa-leaf"></i> Disease Detector (Prototype)</h2>
+  
+  <div class="card" style="width:100%; max-width:600px; text-align:center;">
+    <h3><i class="fas fa-upload"></i> Upload Leaf Photo</h3>
+    <input type="file" id="leafInput" accept="image/*" style="margin:15px 0;">
+    <button class="control-btn" onclick="uploadLeaf()">Upload & Detect</button>
+    <div id="leafPreview" style="margin-top:15px;"></div>
+    <div id="leafResult" style="margin-top:15px; color:var(--primary-dark); font-weight:600;"></div>
+  </div>
+</div>
+
+<!-- Crop Database -->
+<div id="cropDatabase" class="section" style="display:none; flex-direction:column; align-items:center;">
+  <h2 class="section-title"><i class="fas fa-database"></i> <span data-translate="crop_database">Crop Database</span></h2>
+  
+  <div class="crop-card">
+    <h3><i class="fas fa-info-circle"></i> <span data-translate="crop_info">Crop Information for Sikkim Region</span></h3>
+    <p style="margin-bottom:20px; color:var(--text-secondary);" data-translate="crop_desc">Detailed information about suitable crops for Sikkim's climate and soil conditions</p>
+    
+    <div class="crop-info">
+      <!-- Rice -->
+      <div class="crop-item">
+        <div class="crop-header">
+          <i class="fas fa-seedling crop-icon"></i>
+          <div class="crop-name" data-translate="crop_rice">Rice</div>
+        </div>
+        <div class="crop-details">
+          <p><strong data-translate="season">Season:</strong> <span data-translate="rice_season">Kharif (June-October)</span></p>
+          <p><strong data-translate="temp">Temperature:</strong> <span data-translate="rice_temp">20-35°C</span></p>
+          <p><strong data-translate="rainfall">Rainfall:</strong> <span data-translate="rice_rainfall">150-300 cm</span></p>
+          <p><strong data-translate="soil">Soil:</strong> <span data-translate="rice_soil">Clay loam, well-drained</span></p>
+          <p><strong data-translate="altitude">Altitude:</strong> <span data-translate="rice_altitude">Up to 2000m</span></p>
+          <p><strong data-translate="varieties">Popular Varieties:</strong> <span data-translate="rice_varieties">Khumal-4, Khumal-9, Khumal-11</span></p>
+        </div>
+      </div>
+      
+      <!-- Wheat -->
+      <div class="crop-item">
+        <div class="crop-header">
+          <i class="fas fa-wheat crop-icon"></i>
+          <div class="crop-name" data-translate="crop_wheat">Wheat</div>
+        </div>
+        <div class="crop-details">
+          <p><strong data-translate="season">Season:</strong> <span data-translate="wheat_season">Rabi (October-March)</span></p>
+          <p><strong data-translate="temp">Temperature:</strong> <span data-translate="wheat_temp">10-25°C</span></p>
+          <p><strong data-translate="rainfall">Rainfall:</strong> <span data-translate="wheat_rainfall">50-100 cm</span></p>
+          <p><strong data-translate="soil">Soil:</strong> <span data-translate="wheat_soil">Well-drained loamy soil</span></p>
+          <p><strong data-translate="altitude">Altitude:</strong> <span data-translate="wheat_altitude">Up to 1500m</span></p>
+          <p><strong data-translate="varieties">Popular Varieties:</strong> <span data-translate="wheat_varieties">Sonalika, HD-2967, PBW-343</span></p>
+        </div>
+      </div>
+      
+      <!-- Cardamom -->
+      <div class="crop-item">
+        <div class="crop-header">
+          <i class="fas fa-pepper-hot crop-icon"></i>
+          <div class="crop-name" data-translate="crop_cardamom">Cardamom</div>
+        </div>
+        <div class="crop-details">
+          <p><strong data-translate="season">Season:</strong> <span data-translate="cardamom_season">Year-round (Perennial)</span></p>
+          <p><strong data-translate="temp">Temperature:</strong> <span data-translate="cardamom_temp">10-35°C</span></p>
+          <p><strong data-translate="rainfall">Rainfall:</strong> <span data-translate="cardamom_rainfall">150-400 cm</span></p>
+          <p><strong data-translate="soil">Soil:</strong> <span data-translate="cardamom_soil">Rich, loamy, well-drained</span></p>
+          <p><strong data-translate="altitude">Altitude:</strong> <span data-translate="cardamom_altitude">600-1500m</span></p>
+          <p><strong data-translate="varieties">Popular Varieties:</strong> <span data-translate="cardamom_varieties">Mysore, Malabar, Vazhukka</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Robot Control -->
+  <div id="robot" class="section" style="display:none; flex-direction: column; align-items: center;">
+    <h2 class="section-title"><i class="fas fa-robot"></i> <span data-translate="robot_control">Robot Control Center</span></h2>
+    
+    <div class="card" style="width:100%; max-width:600px; text-align:center;">
+      <h3><i class="fas fa-video"></i> <span data-translate="robot_camera">Robot Camera View</span></h3>
+      <div class="camera-loading" id="cameraLoading">
+        <!-- Loading animation will be shown here -->
+      </div>
+      <iframe id="robotCamera" src="http://ROBOT_IP_ADDRESS:8080" width="100%" height="300" style="display:none;" onload="cameraLoaded()"></iframe>
+      <small style="color:#718096; margin-top:10px; display:block;" data-translate="live_feed">Live feed from robot camera</small>
+    </div>
+    
+    <div class="card" style="width:100%; max-width:500px; align-items:center; margin-top:20px;">
+      <h3><i class="fas fa-gamepad"></i> <span data-translate="manual_control">Manual Control</span></h3>
+      <div class="grid-dpad">
+        <div></div>
+        <button class="control-btn dpad-btn" onclick="commandRobot('forward')">↑</button>
+        <div></div>
+        <button class="control-btn dpad-btn" onclick="commandRobot('left')">←</button>
+        <button class="control-btn dpad-btn" onclick="commandRobot('stop')" style="background:linear-gradient(135deg, #e53e3e, #c53030);">■</button>
+        <button class="control-btn dpad-btn" onclick="commandRobot('right')">→</button>
+        <div></div>
+        <button class="control-btn dpad-btn" onclick="commandRobot('backward')">↓</button>
+        <div></div>
+      </div>
+
+      <!-- Detect Button -->
+      <div style="margin-top:25px; width:100%; text-align:center;">
+        <button class="control-btn" onclick="detectSoilData()">
+          <i class="fas fa-search"></i> <span data-translate="detect_soil">Detect Soil Data</span>
+        </button>
+      </div>
+
+      <!-- Soil Readings -->
+      <div style="margin-top:25px; width:100%;">
+        <h4 style="color:var(--primary); margin-bottom:15px; display:flex; align-items:center;">
+          <i class="fas fa-seedling" style="margin-right:10px;"></i> <span data-translate="soil_readings">Soil Readings</span>
+        </h4>
+        <div class="reading-item">
+          <span data-translate="soil_moisture">Soil Moisture:</span>
+          <span id="manualSoilMoisture" class="reading-value">--%</span>
+        </div>
+        <div class="reading-item">
+          <span data-translate="soil_temp">Soil Temperature:</span>
+          <span id="manualSoilTemp" class="reading-value">--°C</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="width:100%; max-width:600px; margin-top:20px;">
+      <h3><i class="fas fa-map-marked-alt"></i> <span data-translate="field_mapping">Field Mapping & Autonomous</span></h3>
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:20px;">
+  <button class="control-btn" onclick="commandRobot('startMapping')">
+    <i class="fas fa-play"></i> <span data-translate="start_mapping">Start Mapping</span>
+  </button>
+  <button class="control-btn" onclick="commandRobot('stopMapping')">
+    <i class="fas fa-stop"></i> <span data-translate="stop_mapping">Stop Mapping</span>
+  </button>
+  <button class="control-btn" onclick="commandRobot('startAutonomous')">
+    <i class="fas fa-robot"></i> <span data-translate="start_auto">Start Autonomous</span>
+  </button>
+  <button class="control-btn" onclick="commandRobot('stopAutonomous')">
+    <i class="fas fa-stop-circle"></i> <span data-translate="stop_auto">Stop Autonomous</span>
+  </button>
+      </div>
+      <small style="color:#718096; margin-top:15px; display:block; text-align:center;">
+        <i class="fas fa-info-circle"></i> <span data-translate="mapping_info">Teach the field once with Start Mapping, then use Autonomous mode.</span>
+      </small>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div id="alerts" class="section" style="display:none; flex-direction:column; align-items:center;">
+    <h2 class="section-title"><i class="fas fa-bell"></i> <span data-translate="system_alerts">System Alerts</span></h2>
+    <div id="alertBox" class="alert" style="display:none;" data-translate="no_alerts">No active alerts</div>
+  </div>
+
+<!-- Settings -->
+<div id="settings" class="section" style="display:none; flex-direction:column; align-items:center;">
+  <h2 class="section-title"><i class="fas fa-cog"></i> <span data-translate="settings">Settings</span></h2>
+  
+  <div class="card" style="width:100%; max-width:600px;">
+    <h3><i class="fas fa-sms" style="color:#007bff;"></i> <span data-translate="sms_alerts">SMS Alerts</span></h3>
+    <p style="margin-bottom:20px; color:var(--text-secondary);" data-translate="sms_desc">Configure SMS notifications for system alerts</p>
+    
+    <div class="whatsapp-settings">
+      <div>
+        <label for="smsNumber" data-translate="phone_number">Phone Number (with country code):</label>
+        <input type="text" id="smsNumber" placeholder="e.g., +1234567890">
+      </div>
+      
+      <div class="toggle-container">
+        <span data-translate="enable_alerts">Enable SMS Alerts:</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="smsToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <button class="test-btn" onclick="testSMS()">
+        <i class="fas fa-sms"></i> <span data-translate="send_test">Send Test Message</span>
+      </button>
+      
+      <p class="settings-note" data-translate="sms_note">Note: You'll need to set up an SMS API (e.g., Twilio) to enable this feature.</p>
+    </div>
+  </div>
+
+    <div class="card" style="width:100%; max-width:600px; margin-top:20px;">
+      <h3><i class="fas fa-globe"></i> <span data-translate="language_settings">Language Settings</span></h3>
+      <p style="margin-bottom:20px; color:var(--text-secondary);" data-translate="language_desc">Select your preferred language</p>
+      
+      <div class="language-selector">
+        <button class="language-btn" onclick="toggleLanguageDropdown()">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fas fa-globe"></i>
+            <span id="current-language">English</span>
+          </div>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="language-dropdown" id="languageDropdown">
+          <div class="language-option" onclick="changeLanguage('en')">
+            <img src="https://flagcdn.com/w40/us.png" class="language-flag" alt="English">
+            <span>English</span>
+          </div>
+          <div class="language-option" onclick="changeLanguage('hi')">
+            <img src="https://flagcdn.com/w40/in.png" class="language-flag" alt="Hindi">
+            <span>हिन्दी</span>
+          </div>
+          <div class="language-option" onclick="changeLanguage('ne')">
+            <img src="https://flagcdn.com/w40/np.png" class="language-flag" alt="Nepali">
+            <span>नेपाली</span>
+          </div>
+          <div class="language-option" onclick="changeLanguage('as')">
+            <img src="https://flagcdn.com/w40/in.png" class="language-flag" alt="Assamese">
+            <span>অসমীয়া</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Valve Modal -->
+<div class="valve-modal" id="valveModal">
+  <div class="valve-modal-content">
+    <button class="close-modal" onclick="closeValveModal()">&times;</button>
+    <h2>Add New Valve</h2>
+    <form class="valve-form" onsubmit="addNewValve(event)">
+      <div class="valve-form-group">
+        <label for="valveName">Valve Name</label>
+        <input type="text" id="valveName" placeholder="Enter valve name" required>
+      </div>
+      <div class="valve-form-buttons">
+        <button type="submit" class="valve-submit-btn">Add Valve</button>
+        <button type="button" class="valve-cancel-btn" onclick="closeValveModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>
+  <span data-translate="footer_text">AgroSmart © 2025 | Powered by IoT & Smart Agriculture</span> | <i class="fas fa-heart" style="color: #ff6b6b;"></i>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
